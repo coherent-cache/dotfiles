@@ -3,7 +3,8 @@
     url = "https://github.com/coherent-cache/zs.git"
     refreshPeriod = "168h"
 
-{{- $zmxVer := "0.7.0" }}
+{{- /* macOS runs 1.0.2 since 2 Dec 2026; Linux has not been moved yet */}}
+{{- $zmxVer := eq .chezmoi.os "darwin" | ternary "1.0.2" "0.7.0" }}
 {{- $arch := eq .chezmoi.arch "arm64" | ternary "aarch64" "x86_64" }}
 {{- $os := eq .chezmoi.os "darwin" | ternary "macos" "linux" }}
 [".local/bin/zmx"]

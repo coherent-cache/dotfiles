@@ -243,7 +243,11 @@ export default function (pi: ExtensionAPI) {
 
 					const left = stats.join(" ");
 					const pad = " ".repeat(Math.max(1, width - visibleWidth(left) - visibleWidth(right)));
-					return [truncateToWidth(head, width), truncateToWidth(left + pad + right, width)];
+					const statuses = [...footerData.getExtensionStatuses().values()].join(" ");
+					return [
+						truncateToWidth(head + (statuses ? sep + statuses : ""), width),
+						truncateToWidth(left + pad + right, width),
+					];
 				},
 			};
 		});

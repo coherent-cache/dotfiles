@@ -1,3 +1,8 @@
+{{ if contains "microsoft" (lower (dig "kernel" "osrelease" "" .chezmoi)) -}}
+# /mnt/c and /mnt/d are 9p (drvfs) mounts; the default 30 ms directory scan times out there.
+scan_timeout = 200
+
+{{ end -}}
 # Two-line prompt; language/toolchain VERSION modules omitted. Layout:
 #   line 1 L:  [node.session] dir  git (venv) took Ns
 #   line 1 R:  ✦jobs   HH:MM

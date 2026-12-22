@@ -14,7 +14,8 @@
 [delta]
 	navigate = true
 [merge]
-	conflictStyle = zdiff3
+{{- /* git before 2.35 stops with an error on zdiff3 */}}
+	conflictStyle = {{ if and (lookPath "git") (semverCompare "<2.35-0" (output "git" "--version" | regexFind "[0-9]+\\.[0-9]+")) }}diff3{{ else }}zdiff3{{ end }}
 [alias]
 	lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all
 {{- $gh := "/usr/bin/gh" }}

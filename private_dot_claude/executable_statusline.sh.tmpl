@@ -116,7 +116,31 @@ elif [ -n "${ZMX_SESSION:-}" ]; then
         *) NODE_TAG="${NODE}·${ZMX_SESSION}" ;;
     esac
 fi
-OUT="${NODE_COLOR}${BOLD}${NODE_TAG}${RST} ${SEP} ${BAR}"
+# Active Claude account (set by claude-use; absent on machines without
+# ~/.claude-accounts). Each account gets a fixed color by its position in the
+# sorted account list (magenta is left to the host tag); a warning shows if
+# ~/.claude.json names a different account than the active one.
+ACCT_TAG=""
+if [ -L "$HOME/.claude-accounts/active" ]; then
+  ACCT=$(basename "$(readlink "$HOME/.claude-accounts/active")")
+  ACCT_COLORS=('\033[33m' '\033[32m' '\033[36m' '\033[91m' '\033[94m')
+  ACCT_IDX=0
+  for d in "$HOME"/.claude-accounts/*/oauthAccount.json; do
+    n=$(basename "$(dirname "$d")")
+    [ "$n" = active ] && continue
+    [ "$n" = "$ACCT" ] && break
+    ACCT_IDX=$((ACCT_IDX + 1))
+  done
+  ACCT_COLOR=${ACCT_COLORS[$(( ACCT_IDX % ${#ACCT_COLORS[@]} ))]}
+  ACCT_TAG="${ACCT_COLOR}${BOLD}@${ACCT}${RST}"
+  ACCT_EMAIL=$(jq -r '.emailAddress // ""' "$HOME/.claude-accounts/active/oauthAccount.json" 2>/dev/null)
+  CONF_EMAIL=$(jq -r '.oauthAccount.emailAddress // ""' "$HOME/.claude.json" 2>/dev/null)
+  [ "$ACCT_EMAIL" = "$CONF_EMAIL" ] || ACCT_TAG="${ACCT_TAG} ${RED}${BOLD}⚠ ${CONF_EMAIL%%@*}?${RST}"
+fi
+
+OUT="${NODE_COLOR}${BOLD}${NODE_TAG}${RST}"
+[ -n "$ACCT_TAG" ] && OUT="${OUT} ${ACCT_TAG}"
+OUT="${OUT} ${SEP} ${BAR}"
 [ -n "$TOKEN_INFO" ] && OUT="${OUT} ${TOKEN_INFO}"
 [ -n "$MODEL" ]     && OUT="${OUT} ${SEP} ${CYN}${MODEL}${RST}"
 [ -n "$BRANCH" ]    && OUT="${OUT} ${SEP} ${MAG}${BRANCH}${RST}"
@@ -127,5 +151,11 @@ if [ -f "$TOGGLE_COST" ]; then
   COST_FMT=$(printf '$%.2f' "$COST")
   OUT="${OUT} ${SEP} ${YEL}${COST_FMT}${RST}"
 fi
+
+{{- if eq .chezmoi.os "darwin" }}
+# Real provider limits; an unavailable command must not break the status line.
+LIMITS=$("$HOME/.local/bin/usage-limits" --line --provider anthropic 2>/dev/null) || LIMITS=""
+[ -n "$LIMITS" ] && OUT="${OUT} ${SEP} ${LIMITS}"
+{{- end }}
 
 printf '%b' "$OUT"

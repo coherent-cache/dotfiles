@@ -6,14 +6,16 @@ README.md
 .claude/.statusline_tokens
 .claude/.statusline_weekly
 
+# Claude sign-in tokens and account identity (claude-use): never add or sync
+.claude/.credentials.json
+.claude.json
+.claude-accounts
+.claude-accounts/**
+
 # unmanaged per-machine overrides
 .bash/.local
 
 {{- if ne .chezmoi.os "darwin" }}
-.config/aerospace
-.config/aerospace/**
 .config/alacritty
 .config/alacritty/**
-.config/karabiner
-.config/karabiner/**
 {{- end }}

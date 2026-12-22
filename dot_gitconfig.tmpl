@@ -21,6 +21,8 @@
 {{- $gh := "/usr/bin/gh" }}
 {{- if eq .chezmoi.os "darwin" }}
 {{- $gh = "/opt/homebrew/bin/gh" }}
+{{- else if and (not (stat $gh)) (stat (joinPath .chezmoi.homeDir ".local/bin/gh")) }}
+{{- $gh = joinPath .chezmoi.homeDir ".local/bin/gh" }}
 {{- end }}
 [credential "https://github.com"]
 	helper =

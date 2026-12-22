@@ -24,12 +24,12 @@ derived from the hostname and the operating system.
 | `~/.config/atuin/` | shell history, `ctrl-r` only, no sync |
 | `~/.claude/`, `~/.pi/` | agent settings, merged rather than overwritten |
 
-macOS-only GUI configuration (aerospace, alacritty, karabiner) applies only on
-macOS.
+macOS-only GUI configuration (alacritty) applies only on macOS.
 
 ## Extending
 
 - `~/.bash/.local` is never managed — put machine-local settings there.
+- `~/.bash/.env` is sourced first if present, also by `ssh host '<command>'`.
 - `~/.bash/rc.d/*.bash` is sourced if present, for drop-in additions.
 - `~/.gitconfig.local` is included if present, for per-machine git settings.
 

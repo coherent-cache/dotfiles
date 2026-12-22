@@ -1,0 +1,5 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* The text is .chezmoitemplates/bashrc. `gw setup` writes its own block at the top of the live
+       file; that block stays as it is, so gw and chezmoi do not undo each other. */ -}}
+{{- regexFind "(?ms)^# >>> llm-gateway .*?^# <<< llm-gateway <<<\n" .chezmoi.stdin -}}
+{{- includeTemplate "bashrc" . -}}

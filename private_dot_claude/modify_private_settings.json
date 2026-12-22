@@ -3,7 +3,7 @@
 #
 # Claude Code writes this file itself: /model, /config and the theme picker
 # all land here. Managing it wholesale would revert the operator's model
-# choice on every apply, so only three keys are managed:
+# choice on every apply, so only these keys are managed:
 #
 #   statusLine        — wires the managed ~/.claude/statusline.sh. Without
 #                       this key the script is installed but never runs. A
@@ -16,6 +16,15 @@
 #                       entirely, and the commit field covers *any trailers*,
 #                       which is what suppresses the Claude-Session line and
 #                       the matching claude.ai link in pull request bodies.
+#   cleanupPeriodDays 36500 — keep session transcripts ~100 years. Unset, the
+#                       client deletes transcripts untouched for 30 days on a
+#                       daily sweep. 0 is NOT "never": the schema rejects it
+#                       (minimum 1). Only ever raised: a larger value set by
+#                       hand is left alone.
+#   hooks.SessionStart — one entry running hooks/transcript-retention-check,
+#                       which warns when transcripts disappear anyway (renamed
+#                       key, policy override, client bug). Other SessionStart
+#                       entries are kept as they are.
 #
 # Everything else — model, effortLevel, tui, theme, permissions — stays
 # per-machine and is passed through untouched.
@@ -52,6 +61,32 @@ if not (isinstance(line, dict) and "~/.claude/statusline.sh" in str(line.get("co
     }
 cfg["includeCoAuthoredBy"] = False
 cfg["attribution"] = {"commit": "", "pr": ""}
+
+RETENTION_DAYS = 36500   # the hook warns below this; keep the two in step
+days = cfg.get("cleanupPeriodDays")
+if not isinstance(days, int) or isinstance(days, bool) or days < RETENTION_DAYS:
+    cfg["cleanupPeriodDays"] = RETENTION_DAYS
+
+CHECK = {"type": "command",
+         "command": "python3 ~/.claude/hooks/transcript-retention-check",
+         "timeout": 10}
+GROUP = {"matcher": "^(startup|resume)$", "hooks": [CHECK]}
+
+def is_check(h):
+    return isinstance(h, dict) and "transcript-retention-check" in str(h.get("command", ""))
+
+hooks = cfg.setdefault("hooks", {})
+starts = hooks.setdefault("SessionStart", []) if isinstance(hooks, dict) else None
+if isinstance(starts, list) and GROUP not in starts:
+    kept = []
+    for g in starts:   # drop stale copies of the check, keep everything else
+        if isinstance(g, dict) and isinstance(g.get("hooks"), list):
+            rest = [h for h in g["hooks"] if not is_check(h)]
+            if not rest:
+                continue
+            g = dict(g, hooks=rest)
+        kept.append(g)
+    hooks["SessionStart"] = kept + [GROUP]
 
 json.dump(cfg, sys.stdout, indent=2, ensure_ascii=False)
 sys.stdout.write("\n")

@@ -22,7 +22,7 @@ derived from the hostname and the operating system.
 | `~/.config/starship.toml` | two-line prompt |
 | `~/.config/kitty/` | kitty, with light/dark auto themes |
 | `~/.config/atuin/` | shell history, `ctrl-r` only, no sync |
-| `~/.claude/`, `~/.pi/` | agent settings, merged rather than overwritten |
+| `~/.claude/`, `~/.pi/` | agent settings, merged rather than overwritten; Claude transcripts kept indefinitely, with a warning if any go missing |
 
 macOS-only GUI configuration (alacritty) applies only on macOS.
 

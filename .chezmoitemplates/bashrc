@@ -104,8 +104,10 @@ __init_cached() {
     local f="$HOME/.cache/init-$1" bin; shift
     bin="$(command -v "$1" 2>/dev/null)" || return 0
     { [ -r "$f" ] && [ "$f" -nt "$bin" ]; } \
-        || { mkdir -p "$HOME/.cache"; "$@" > "$f" 2>/dev/null; }
-    source "$f"
+        || { mkdir -p "$HOME/.cache"
+             # A failed or half-written init must never become the cache.
+             "$@" > "$f.$$" 2>/dev/null && mv -f "$f.$$" "$f" || rm -f "$f.$$"; }
+    [ -r "$f" ] && source "$f"
 }
 __init_cached atuin atuin init bash --disable-up-arrow
 __init_cached starship starship init bash --print-full-init

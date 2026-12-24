@@ -1,0 +1,27 @@
+# NVM, lazy (sourced by .linux and .macos): nvm.sh costs 40 to 330 ms per shell, to resolve the
+# default alias. Its bin folder is cached and goes straight onto PATH; nvm.sh loads on the first `nvm`.
+# The cache is renewed when the default alias changes or a node version is installed or removed.
+export NVM_DIR="$HOME/.nvm"
+
+__nvm_load() {
+    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+}
+
+__nvm_cache="$HOME/.cache/nvm-default-bin" __nvm_bin=
+[ -r "$__nvm_cache" ] && read -r __nvm_bin < "$__nvm_cache"
+if [ -n "$__nvm_bin" ] && [ -x "$__nvm_bin/node" ] && [ "$__nvm_cache" -nt "$NVM_DIR/alias/default" ] \
+   && [ "$__nvm_cache" -nt "$NVM_DIR/versions/node" ]; then
+    # A node version that is on PATH already stays, as with nvm.sh (nested shell after `nvm use`).
+    case ":$PATH:" in
+        *":$NVM_DIR/versions/node/"*) ;;
+        *) PATH="$__nvm_bin:$PATH" ;;
+    esac
+    nvm() { unset -f nvm; __nvm_load; nvm "$@"; }
+elif [ -s "$NVM_DIR/nvm.sh" ]; then
+    __nvm_load
+    # Record the default, not the version in use; no default, no cache.
+    __nvm_bin="$NVM_DIR/versions/node/$(nvm version default 2>/dev/null)/bin"
+    [ -x "$__nvm_bin/node" ] && mkdir -p "$HOME/.cache" && printf '%s\n' "$__nvm_bin" > "$__nvm_cache"
+fi
+unset __nvm_cache __nvm_bin
